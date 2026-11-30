@@ -1,0 +1,123 @@
+{
+  "cell": 32,
+  "width": 16,
+  "height": 16,
+  "sprites": {
+    "player_idle": [
+      0,
+      0
+    ],
+    "player_thrust": [
+      1,
+      0
+    ],
+    "reindeer_idle": [
+      0,
+      1
+    ],
+    "reindeer_blink": [
+      1,
+      1
+    ],
+    "elf_idle": [
+      0,
+      2
+    ],
+    "elf_blink": [
+      1,
+      2
+    ],
+    "snowman_idle": [
+      0,
+      3
+    ],
+    "snowman_blink": [
+      1,
+      3
+    ],
+    "gift_idle": [
+      0,
+      4
+    ],
+    "gift_blink": [
+      1,
+      4
+    ],
+    "bullet_player_A": [
+      0,
+      5
+    ],
+    "bullet_player_B": [
+      1,
+      5
+    ],
+    "bullet_enemy_A": [
+      2,
+      5
+    ],
+    "bullet_enemy_B": [
+      3,
+      5
+    ],
+    "orb_A": [
+      0,
+      6
+    ],
+    "orb_B": [
+      1,
+      6
+    ],
+    "star_A": [
+      0,
+      7
+    ],
+    "star_B": [
+      1,
+      7
+    ],
+    "icon_shield": [
+      0,
+      8
+    ],
+    "icon_gun": [
+      1,
+      8
+    ],
+    "icon_heart": [
+      2,
+      8
+    ],
+    "expA_f1": [
+      0,
+      9
+    ],
+    "expA_f2": [
+      1,
+      9
+    ],
+    "expA_f3": [
+      2,
+      9
+    ],
+    "expA_f4": [
+      3,
+      9
+    ],
+    "expB_f1": [
+      0,
+      10
+    ],
+    "expB_f2": [
+      1,
+      10
+    ],
+    "expB_f3": [
+      2,
+      10
+    ],
+    "expB_f4": [
+      3,
+      10
+    ]
+  }
+}

@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jingle Jammers - Christmas Space Invaders</title>
+  <script>p5.disableFriendlyErrors = true;</script>
+  <script src="p5.min.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; background: #050810; }
+    #p5-canvas { display: block; image-rendering: auto; }
+  </style>
+</head>
+<body>
+<script>
+
+p5.disableFriendlyErrors = true;
+
+// ---------------------------------------------------------------------------
+// DESIGN SYSTEM  (single source of truth for the Christmas look)
+// ---------------------------------------------------------------------------
+const THEME = {
+  night0: [7, 10, 18],    // deep night-sky blue (bottom gradient)
+  night1: [16, 42, 74],   // upper sky
+  night2: [28, 62, 118],  // aurora backdrop tint
+  snow:  [244, 248, 255], // snow white
+  gold:  [255, 210, 140], // gold
+  red:   [255, 120, 130], // candy red
+  green: [200, 255, 220], // festive green
+  ice:   [120, 220, 255],
+  hudBg: [4, 8, 18],
+};
+const FONT = {
+  TITLE: 190, SUB: 56, PROMPT: 40, HINT: 28,
+  WAVE: 110, HUD_SCORE: 46, PERK: 24, TOAST: 56, BIG: 120, PAUSE: 80,
+};
+const HUD = {
+  topBar: 110,           // HUD bar height
+  perkX: 40,             // perk label x
+  perkW: 230,            // perk bar width
+  perkGap: 32,           // spacing between perk bars
+  perkH: 18,             // perk bar height
+  perkPad: 16,           // label -> bar gap
+};
+
+const SPRITE_B64 = "data:image/png;base64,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";
+const SPRITE_INDEX = {
+  player_idle:[0,0], player_thrust:[1,0],
+  reindeer_idle:[0,1], reindeer_blink:[1,1],
+  elf_idle:[0,2], elf_blink:[1,2],
+  snowman_idle:[0,3], snowman_blink:[1,3],
+  gift_idle:[0,4], gift_blink:[1,4],
+  bullet_player_A:[0,5], bullet_player_B:[1,5],
+  bullet_enemy_A:[2,5], bullet_enemy_B:[3,5],
+  orb_A:[0,6], orb_B:[1,6],
+  star_A:[0,7], star_B:[1,7],
+  icon_shield:[0,8], icon_gun:[1,8], icon_heart:[2,8],
+  expA_f1:[0,9], expA_f2:[1,9], expA_f3:[2,9], expA_f4:[3,9],
+  expB_f1:[0,10], expB_f2:[1,10], expB_f3:[2,10], expB_f4:[3,10]
+};
+const CELL = 32;
+const STATE = { MENU:0, WAVEINTRO:1, PLAY:2, PAUSE:3, GAMEOVER:4 };
+
+let sheet, bgGfx;
+let state = STATE.MENU;
+let t = 0;
+let score = 0, wave = 0, lives = 3;
+let armor = 0, gunPower = 0, fireRateBonus = 0, speedBonus = 0;
+let invDir = 1;
+let player = null;
+let enemies = [], playerBullets = [], enemyBullets = [], orbs = [], particles = [], explosions = [], snowflakes = [], stars = [];
+let shake = 0;
+let introTimer = 0;
+let toast = null;
+let gameOverTimer = 0;
+let mouseDown = false;
+let keys = {};
+
+// --- optional mouse controls (OFF by default; keyboard/gamepad are canonical) ---
+let mouseMode = false;
+let prevM = false;
+let mouseTogglePulse = 0;
+
+const S = { player:2.5, enemy:2.2, bullet:2.0, orb:1.6 };
+const ET = {
+  reindeer:{hp:2,fire:0.35,orbDrop:0.10,pts:10},
+  elf:{hp:1,fire:0.25,orbDrop:0.15,pts:15},
+  snowman:{hp:3,fire:0.45,orbDrop:0.20,pts:20},
+  gift:{hp:1,fire:0.0,orbDrop:1.0,pts:25}
+};
+
+function preload(){
+  // p5's loadImage() builds new Request(dataURI,{mode:"cors"}) then fetch():
+  // a data: URI cannot be used with CORS mode, so the fetch rejects and the
+  // p5.Image canvas is never populated -> sprites draw nothing. Load the PNG
+  // via a native Image (appended to the DOM for a reliable, fast load) and
+  // blit it into the p5.Image's own canvas, which p5's image() blits correctly.
+  return new Promise(function(resolve){
+    var img = new Image();
+    img.onload = function(){
+      sheet = createImage(img.naturalWidth, img.naturalHeight);
+      sheet.drawingContext.drawImage(img, 0, 0, sheet.width, sheet.height);
+      sheet.elt = img;
+      sheet.image = img;
+      document.body.removeChild(img); // detach: don't leave the sprite sheet visible on page
+      resolve();
+    };
+    img.onerror = function(e){ console.error("Failed to load sprite sheet", e); resolve(); };
+    img.src = SPRITE_B64;
+    document.body.appendChild(img);
+  });
+}
+
+function setup(){
+  createCanvas(1920,1080);
+  pixelDensity(1);
+  frameRate(60);
+  randomSeed(20251201); noiseSeed(20251201);
+  buildBG();
+  initSnow();
+  initStars();
+  windowResized();
+}
+
+function buildBG(){
+  bgGfx = createGraphics(width,height);
+  bgGfx.loadPixels();
+  const p = bgGfx.pixels;
+  for(let y=0;y<height;y++){
+    const yy = y/height;
+    for(let x=0;x<width;x++){
+      const r = lerp(6, 16, yy);
+      const g = lerp(9, 42, yy);
+      const b = lerp(34, 74, yy);
+      const i = 4*(y*width+x);
+      p[i]=r; p[i+1]=g; p[i+2]=b; p[i+3]=255;
+    }
+  }
+  bgGfx.updatePixels();
+}
+
+function initSnow(){
+  // heavier snowfall for a wintery, Christmas feel
+  for(let i=0;i<180;i++){
+    snowflakes.push({x:random(width), y:random(height), r:random(1.4,3.8), vy:random(22,62), vx:random(-10,10), a:random(50,190)});
+  }
+}
+function initStars(){
+  for(let i=0;i<170;i++){
+    stars.push({x:random(width), y:random(height*0.72), r:random(0.6,2.6), tw:random(0,6.28), spd:random(0.6,2.4)});
+  }
+}
+
+function drawSprite(name, cx, cy, scale){
+  scale = scale||1;
+  const c = SPRITE_INDEX[name];
+  if(!c) return;
+  const size = CELL*scale;
+  // p5's image() fails to blit a p5.Image in this build (renders 0px),
+  // so blit the loaded native sprite sheet directly with the 2D context.
+  // Force source-over so the sprite draws as solid art (not the leaked ADD glow).
+  drawingContext.globalCompositeOperation = 'source-over';
+  drawingContext.drawImage(sheet.elt,
+    c[0]*CELL, c[1]*CELL, CELL, CELL,
+    cx-size/2, cy-size/2, size, size);
+}
+
+function overlap(ax,ay,aw,ah,bx,by,bw,bh){
+  return ax < bx+bw && ax+aw > bx && ay < by+bh && ay+ah > by;
+}
+
+function fbm(x,y){
+  let v=0,a=1,f=1,s=0;
+  for(let i=0;i<4;i++){ v+=noise(x*f,y*f)*a; s+=a; a*=0.5; f*=2; }
+  return v/s;
+}
+
+function burst(x,y,n,cols){
+  for(let i=0;i<n;i++){
+    const a = random(TWO_PI);
+    const sp = random(20, 260);
+    particles.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp - random(40),life:random(0.4,0.9),max:random(0.4,0.9),c:cols[Math.floor(random(cols.length))],r:random(2,6)});
+  }
+}
+
+// --- canonical input: keyboard + gamepad are primary; mouse is optional ---
+function readInput(dt){
+  let x=0, fire=0, pause=0;
+  let inputUsed = false;
+  let hasPad = false;
+  if(navigator.gamepads){
+    let gp=null;
+    for(const k in navigator.gamepads){
+      const g = navigator.gamepads[k];
+      if(g && g.connected !== false){ gp=g; hasPad=true; break; }
+    }
+    if(gp){
+      let ax = gp.axes[0]||0;
+      if(Math.abs(ax)<0.14) ax = gp.axes[2]||0;
+      x = ax;
+      fire = gp.buttons[0].pressed ? 1 : 0;
+      pause = gp.buttons[9].pressed ? 1 : 0;
+      if(fire===0){
+        if(gp.buttons[5].pressed) x = -1;
+        if(gp.buttons[7].pressed) x = 1;
+      }
+      if(!fire && gp.buttons[11].pressed) fire = 1;
+      inputUsed = true;
+    }
+  }
+  if(!hasPad){
+    if(keys[' ']||keys['w']||keys['W']){ fire = 1; inputUsed = true; }
+    if(keys['p']||keys['P']||keys['escape']) pause = 1;
+    if(keys['arrowright']||keys['d']){ x = 1; inputUsed = true; }
+    if(keys['arrowleft']||keys['a']){ x = -1; inputUsed = true; }
+    // Toggle OPTIONAL mouse mode with 'M' (edge-detected). Mouse is OFF by default.
+    if(keys['m'] && !prevM){ mouseMode = !mouseMode; mouseTogglePulse = 0.25; }
+    prevM = !!keys['m'];
+    if(keys['m']) inputUsed = true;
+  }
+  // FIX: any keyboard/gamepad use immediately exits mouse-follow mode, so an
+  // incidental mouse move can no longer lock the player into mouse mode.
+  if(inputUsed && mouseMode) mouseMode = false;
+  if(mouseTogglePulse > 0){ mouseTogglePulse -= dt; }
+  if(mouseMode && player){ x = constrain((mouseX - player.x)/700, -1, 1); }
+  if(mouseDown) fire = 1;
+  return {x:constrain(x,-1,1), fire:fire, pause:pause};
+}
+
+function burstMenu(){ burst(width/2, height/2, 40, [[255,255,255],[200,255,220],[120,220,255]]); }
+
+function updateSnow(dt){
+  for(const s of snowflakes){
+    s.x += s.vx*dt; s.y += s.vy*dt;
+    if(s.y > height+10){ s.y = -10; s.x = random(width); }
+    if(s.x < -10) s.x = width+10;
+    if(s.x > width+10) s.x = -10;
+  }
+}
+
+function startGame(){
+  score = 0; wave = 1; lives = 3;
+  armor = 0; gunPower = 0; fireRateBonus = 0; speedBonus = 0;
+  enemies = []; playerBullets = []; enemyBullets = []; orbs = [];
+  explosions = []; particles = []; toast = null;
+  mouseMode = false;
+  resetPlayer();
+  state = STATE.WAVEINTRO;
+  introTimer = 0;
+}
+function resetPlayer(){
+  player = {x:width/2, y:height-150, fireCd:0, thrustT:0};
+}
+function spawnWave(){
+  enemies = [];
+  const rows = Math.min(2 + wave, 6);
+  const cols = Math.min(6 + (wave-1), 9);
+  const gapX = 120;
+  const startX = (width - (cols-1)*gapX)/2;
+  const startY = 140 + wave*10;
+  const types = ['reindeer','reindeer','elf','snowman','gift'];
+  for(let r=0;r<rows;r++){
+    for(let c=0;c<cols;c++){
+      const type = types[Math.floor(random(types.length))];
+      enemies.push({
+        type:type, x:startX+c*gapX, y:startY+r*72,
+        hp:ET[type].hp, blinkTimer:random(0.4,1.0), fireTimer:random(2.5,6.5)
+      });
+    }
+  }
+  invDir = 1;
+}
+
+function updateIntro(dt){
+  introTimer += dt;
+  if(introTimer > 1.5){
+    spawnWave();
+    state = STATE.PLAY;
+  }
+}
+
+function updateGame(dt){
+  const inp = readInput(dt);
+  if(inp.pause){ state = STATE.PAUSE; }
+
+  const pspeed = 520 + speedBonus*40;
+  player.x += inp.x * pspeed * dt;
+  player.x = constrain(player.x, 60, width-60);
+  if(inp.fire) player.thrustT = 0.16; else player.thrustT = (player.thrustT||0) - dt;
+
+  player.fireCd = (player.fireCd||0) - dt;
+  if(inp.fire && player.fireCd <= 0){
+    player.fireCd = Math.max(0.12, 0.42 - fireRateBonus*0.025);
+    playerBullets.push({x:player.x, y:player.y-24, vy:-620, dmg:1+gunPower, alt:Math.floor(random(2))});
+  }
+
+  const hspeed = 90 + wave*14;
+  const evy = 26 + wave*3;
+  for(const e of enemies){
+    e.x += invDir * hspeed * dt;
+    e.y += evy * dt;
+    e.blinkTimer = (e.blinkTimer||0) - dt;
+    e.fireTimer = (e.fireTimer||0) - dt;
+    if(e.fireTimer <= 0){
+      if(ET[e.type].fire > 0 && random() < ET[e.type].fire){
+        enemyBullets.push({x:e.x, y:e.y+24, vy:300 + wave*12, alt:Math.floor(random(2))});
+      }
+      e.fireTimer = random(2.6, 5.5);
+    }
+  }
+  let eMin = Infinity, eMax = -Infinity;
+  for(const e of enemies){ eMin = Math.min(eMin,e.x); eMax = Math.max(eMax,e.x); }
+  if(eMin < 60) invDir = 1;
+  if(eMax > width-60) invDir = -1;
+
+  for(const e of enemies){
+    if(e.y > height - 160){
+      state = STATE.GAMEOVER;
+      gameOverTimer = 0;
+      break;
+    }
+  }
+
+  updatePlayerBullets(dt);
+  updateEnemyBullets(dt);
+  updateOrbs(dt);
+  updateParticles(dt);
+  updateExplosions(dt);
+
+  for(let i=enemies.length-1;i>=0;i--){
+    const e = enemies[i];
+    if(overlap(e.x-32,e.y-32,64,64, player.x-40, player.y-40, 80,80)){
+      takeHit();
+      enemies.splice(i,1);
+      burst(e.x,e.y,24,[255,120,130]);
+    }
+  }
+
+  // next wave: seamless. As soon as the formation is cleared, roll the next, harder wave
+  // in place — no state switch, so snow / orbs / particles keep animating and nothing
+  // freezes or resets. Any orbs still drifting carry over from where they are (falling
+  // naturally, not from the top).
+  if(enemies.length === 0 && state === STATE.PLAY){
+    wave++;
+    spawnWave();
+    toast = {text: 'WAVE ' + wave + '!', c:[255,210,120]};
+  }
+
+  shake = Math.max(0, shake - dt*60);
+  if(toast){ toast.t = (toast.t||0) + dt; if(toast.t > 2.2) toast = null; }
+
+  if(lives <= 0 && state === STATE.PLAY){
+    state = STATE.GAMEOVER;
+    gameOverTimer = 0;
+  }
+}
+
+function updatePlayerBullets(dt){
+  for(let i=playerBullets.length-1;i>=0;i--){
+    const b = playerBullets[i];
+    b.y += b.vy*dt;
+    let hit = false;
+    for(const e of enemies){
+      if(overlap(b.x-16, b.y-16, 32,32, e.x-32, e.y-32, 64,64)){
+        e.hp -= b.dmg;
+        hit = true;
+        if(e.hp <= 0) killEnemy(e);
+        break;
+      }
+    }
+    if(b.y < -40 || hit) playerBullets.splice(i,1);
+  }
+}
+
+function updateEnemyBullets(dt){
+  for(let i=enemyBullets.length-1;i>=0;i--){
+    const b = enemyBullets[i];
+    b.y += b.vy*dt;
+    if(overlap(b.x-12,b.y-12,24,24, player.x-40, player.y-40, 80,80)){
+      enemyBullets.splice(i,1);
+      takeHit();
+      continue;
+    }
+    if(b.y > height+40) enemyBullets.splice(i,1);
+  }
+}
+
+function updateOrbs(dt){
+  for(let i=orbs.length-1;i>=0;i--){
+    const o = orbs[i];
+    o.t = (o.t||0) + dt;
+    o.x += (o.vx||0)*dt;
+    o.y += (o.vy||0)*dt;
+    if(overlap(o.x-24,o.y-24,48,48, player.x-40, player.y-40, 80,80)){
+      grantPerk();
+      orbs.splice(i,1);
+      continue;
+    }
+    if(o.y > height-20) orbs.splice(i,1);
+  }
+}
+
+function updateParticles(dt){
+  for(let i=particles.length-1;i>=0;i--){
+    const p = particles[i];
+    p.life -= dt;
+    p.x += p.vx*dt; p.y += p.vy*dt;
+    p.vy += 200*dt;
+    if(p.life <= 0) particles.splice(i,1);
+  }
+}
+
+function updateExplosions(dt){
+  for(let i=explosions.length-1;i>=0;i--){
+    const e = explosions[i];
+    e.t += dt;
+    if(e.t > 0.45) explosions.splice(i,1);
+  }
+}
+
+function killEnemy(e){
+  const idx = enemies.indexOf(e);
+  if(idx >= 0) enemies.splice(idx,1);
+  score += ET[e.type].pts;
+  explosions.push({x:e.x, y:e.y, t:0, b:Math.floor(random(2))});
+  burst(e.x,e.y,34,[[255,210,120],[255,150,90],[255,255,255]]);
+  if(Math.random() < ET[e.type].orbDrop){
+    orbs.push({x:e.x, y:e.y, vx:random(-80,80), vy:random(130,200), t:0});
+  }
+}
+
+function takeHit(){
+  if(armor > 0){ armor--; }
+  else { lives--; }
+  shake = 20;
+  burst(player.x, player.y, 22, [[255,120,130],[255,200,200]]);
+}
+
+function grantPerk(){
+  const r = random();
+  if(r < 0.30){ armor = Math.min(armor+1,6); toast = {text:'ARMOR +1', c:[120,220,255]}; }
+  else if(r < 0.50){ gunPower = Math.min(gunPower+1,6); toast = {text:'GUN +1', c:[255,205,120]}; }
+  else if(r < 0.72){ fireRateBonus = Math.min(fireRateBonus+1,8); toast = {text:'FIRE RATE +1', c:[255,150,150]}; }
+  else { speedBonus = Math.min(speedBonus+1,6); toast = {text:'SPEED +1', c:[150,255,180]}; }
+  burst(player.x, player.y, 18, toast.c);
+}
+
+function drawBackground(){
+  image(bgGfx, 0, 0);
+  drawStars();
+  drawAurora();
+  drawSnow();
+}
+function drawStars(){
+  noStroke();
+  for(const s of stars){
+    const al = 110 + 120*Math.sin(t*1.3 + s.tw);
+    fill(232,242,255, constrain(al, 20, 255));
+    circle(s.x, s.y, s.r*2);
+  }
+}
+function drawAurora(){
+  push();
+  blendMode(ADD);
+  const bands = 3;
+  for(let b=0;b<bands;b++){
+    for(let x=0;x<width;x+=14){
+      const ny = fbm(x*0.004 + t*0.18 + b*37, b*9)*200;
+      const y = 30 + b*34 + ny;
+      const a = 22 + 34*fbm(x*0.007 + t*0.12, b*7);
+      fill(30, 190+b*12, 255, a);
+      rect(x, y, 14, 5);
+    }
+  }
+  pop();
+}
+function drawSnow(){
+  noStroke();
+  for(const s of snowflakes){
+    fill(240,246,255, s.a);
+    circle(s.x, s.y, s.r*2);
+  }
+}
+
+function drawEntities(){
+  if(player && state !== STATE.GAMEOVER){
+    const name = player.thrustT > 0 ? 'player_thrust' : 'player_idle';
+    drawSprite(name, player.x, player.y, S.player);
+    push();
+    blendMode(ADD);
+    fill(255, 180, 80, 120);
+    circle(player.x, player.y+34, 30);
+    pop();
+  }
+  for(const e of enemies){
+    const name = e.type + '_' + (e.blinkTimer < 0.35 ? 'blink' : 'idle');
+    drawSprite(name, e.x, e.y, S.enemy);
+    push();
+    blendMode(ADD);
+    fill(255, 120, 140, 40);
+    circle(e.x, e.y+26, 18);
+    pop();
+  }
+  for(const o of orbs){
+    const alt = Math.floor(o.t*8)%2;
+    drawSprite('orb_' + (alt?'B':'A'), o.x, o.y, S.orb);
+    push();
+    blendMode(ADD);
+    fill(255, 220, 120, 90);
+    circle(o.x, o.y, 40);
+    pop();
+  }
+  for(const b of playerBullets){
+    drawSprite('bullet_player_' + (b.alt?'B':'A'), b.x, b.y, S.bullet);
+    push();
+    blendMode(ADD);
+    fill(150, 220, 255, 60);
+    circle(b.x, b.y, 14);
+    pop();
+  }
+  for(const b of enemyBullets){
+    drawSprite('bullet_enemy_' + (b.alt?'B':'A'), b.x, b.y, S.bullet);
+    push();
+    blendMode(ADD);
+    fill(255, 140, 90, 60);
+    circle(b.x, b.y, 14);
+    pop();
+  }
+  for(const p of particles){
+    noStroke();
+    const al = constrain(p.life/p.max, 0, 1);
+    fill(p.c[0], p.c[1], p.c[2], al*255);
+    circle(p.x, p.y, p.r*2*al);
+  }
+  for(const e of explosions){
+    const f = Math.floor(e.t*8) % 4;
+    const s = 1 + 2*f;
+    const alt = e.b ? 'expB_f' : 'expA_f';
+    drawSprite(alt + '_' + (f+1), e.x, e.y, s);
+  }
+}
+
+function drawHUD(){
+  noStroke();
+  fill(THEME.hudBg[0], THEME.hudBg[1], THEME.hudBg[2], 0.30);
+  rect(0,0,width,HUD.topBar);
+  // faint festive border under the HUD bar
+  stroke(THEME.gold[0], THEME.gold[1], THEME.gold[2], 60);
+  strokeWeight(2);
+  line(0, HUD.topBar, width, HUD.topBar);
+  noStroke();
+  fill(THEME.snow[0], THEME.snow[1], THEME.snow[2]);
+  textSize(FONT.HUD_SCORE);
+  textAlign(LEFT, CENTER);
+  text('SCORE  ' + score, 40, 60);
+  textAlign(CENTER, CENTER);
+  fill(THEME.gold[0], THEME.gold[1], THEME.gold[2]);
+  text('WAVE ' + wave, width/2, 60);
+  textAlign(RIGHT, CENTER);
+  fill(THEME.red[0], THEME.red[1], THEME.red[2]);
+  let lx = width-60;
+  for(let i=0;i<lives;i++){ drawSprite('icon_heart', lx, 60, 1.05); lx -= 46; }
+  if(lives===0){ fill(THEME.red[0], THEME.red[1], THEME.red[2]); textSize(30); text('0', lx+40, 60); }
+  drawPerkBar(HUD.perkX, 140, 'ARMOR', armor, 6, [120,220,255]);
+  drawPerkBar(HUD.perkX, 172, 'GUN', gunPower, 6, [255,205,120]);
+  drawPerkBar(HUD.perkX, 204, 'FIRE RATE', fireRateBonus, 8, [255,150,150]);
+  drawPerkBar(HUD.perkX, 236, 'SPEED', speedBonus, 6, [150,255,180]);
+}
+function drawPerkBar(x,y,label,val,max,c){
+  noStroke();
+  fill(THEME.snow[0], THEME.snow[1], THEME.snow[2]);
+  textSize(FONT.PERK);
+  textAlign(LEFT, CENTER);
+  text(label, x, y);
+  const bw = HUD.perkW, bh = HUD.perkH, bx = x+HUD.perkPad, by = y-9;
+  fill(30,40,58);
+  rect(bx, by, bw, bh, 6);
+  fill(c[0],c[1],c[2]);
+  rect(bx, by, bw*Math.min(1,val/max), bh, 6);
+}
+
+function drawToast(){
+  if(!toast) return;
+  const p = 1 - Math.max(0, (toast.t-1.6)/0.6);
+  noStroke();
+  fill(toast.c[0], toast.c[1], toast.c[2], constrain(p*255,0,255));
+  textSize(FONT.TOAST);
+  textAlign(CENTER, CENTER);
+  text(toast.text, width/2, height*0.52);
+}
+
+function drawMenu(){
+  drawSprite('player_idle', width/2, height*0.74, 2.6);
+  drawSprite('reindeer_idle', width/2 - 300, height*0.58, 2.4);
+  drawSprite('reindeer_idle', width/2 + 300, height*0.58, 2.4);
+  drawSprite('snowman_idle', width/2 - 150, height*0.66, 2.2);
+  drawSprite('snowman_idle', width/2 + 150, height*0.66, 2.2);
+  drawSprite('gift_idle', width/2, height*0.66, 1.8);
+  noStroke();
+  fill(THEME.snow[0], THEME.snow[1], THEME.snow[2]);
+  textSize(FONT.TITLE);
+  textAlign(CENTER, CENTER);
+  text('JINGLE JAMMERS', width/2, 320);
+  fill(THEME.green[0], THEME.green[1], THEME.green[2]);
+  textSize(FONT.SUB);
+  text('Christmas Space Invaders', width/2, 420);
+  fill(230,255,255);
+  textSize(FONT.PROMPT);
+  text('Press  [ X ]  or  SPACE  to start', width/2, 520);
+  fill(THEME.ice[0], THEME.ice[1], THEME.ice[2]);
+  textSize(FONT.HINT);
+  text('Move: left stick / arrows  |  Fire: X / Space', width/2, 580);
+  const pulse = 0.6 + 0.4*Math.sin(t*3);
+  fill(255,255,255, pulse*180);
+  textSize(26);
+  text('[ START ]', width/2, 660);
+}
+
+function drawGameOver(){
+  noStroke();
+  fill(0,0,0, 120);
+  rect(0,0,width,height);
+  fill(THEME.red[0], THEME.red[1], THEME.red[2]);
+  textSize(FONT.BIG);
+  textAlign(CENTER, CENTER);
+  text('GAME OVER', width/2, height/2 - 60);
+  fill(THEME.snow[0], THEME.snow[1], THEME.snow[2]);
+  textSize(48);
+  text('SCORE  ' + score + '   ·   WAVE  ' + wave, width/2, height/2 + 20);
+  fill(230,255,255, 0.6+0.4*Math.sin(t*3));
+  textSize(32);
+  text('Press  [ X ]  /  SPACE  to play again', width/2, height/2 + 90);
+}
+
+function drawPause(){
+  noStroke();
+  fill(0,0,0, 100);
+  rect(0,0,width,height);
+  fill(THEME.snow[0], THEME.snow[1], THEME.snow[2]);
+  textSize(FONT.PAUSE);
+  textAlign(CENTER, CENTER);
+  text('PAUSED', width/2, height/2 - 30);
+  fill(230,255,255, 0.6+0.4*Math.sin(t*3));
+  textSize(30);
+  text('Press  [ START ]  /  P  to resume', width/2, height/2 + 40);
+}
+
+function drawWaveIntro(){
+  noStroke();
+  const p = Math.min(1, introTimer/0.4);
+  fill(THEME.gold[0], THEME.gold[1], THEME.gold[2], p*255);
+  textSize(FONT.WAVE);
+  textAlign(CENTER, CENTER);
+  text('WAVE ' + wave, width/2, height/2 - 40);
+  fill(240,255,255, p*255);
+  textSize(34);
+  text('Incoming, Jammers!', width/2, height/2 + 40);
+}
+
+function handleStateInput(){
+  const inp = readInput(deltaTime/1000);
+  if(state === STATE.MENU && inp.fire){
+    startGame();
+  }
+  else if(state === STATE.GAMEOVER && inp.fire){
+    startGame();
+  }
+  else if(state === STATE.PAUSE && inp.pause){
+    state = STATE.PLAY;
+  }
+}
+
+function draw(){
+  const dt = deltaTime/1000;
+  t += dt;
+  updateSnow(dt);
+  if(state === STATE.PLAY){ updateGame(dt); }
+  else if(state === STATE.WAVEINTRO){ updateIntro(dt); }
+  handleStateInput();
+
+  push();
+  if(shake > 0){
+    translate(random(-shake, shake), random(-shake, shake));
+  }
+  drawBackground();
+  if(state === STATE.PLAY || state === STATE.WAVEINTRO || state === STATE.PAUSE || state === STATE.GAMEOVER){
+    drawEntities();
+  }
+  if(state === STATE.PLAY){
+    drawHUD();
+    drawToast();
+  }
+  if(state === STATE.MENU) drawMenu();
+  if(state === STATE.GAMEOVER) drawGameOver();
+  if(state === STATE.WAVEINTRO) drawWaveIntro();
+  if(state === STATE.PAUSE) drawPause();
+  pop();
+}
+
+function windowResized(){
+  const scale = Math.min(windowWidth/1920, windowHeight/1080);
+  const w = 1920*scale, h = 1080*scale;
+  canvas.style.width = w + 'px';
+  canvas.style.height = h + 'px';
+  canvas.style.marginLeft = ((windowWidth - w)/2) + 'px';
+  canvas.style.marginTop = ((windowHeight - h)/2) + 'px';
+}
+
+function mousePressed(){ mouseDown = true; }
+function mouseReleased(){ mouseDown = false; }
+window.addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; });
+window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+</script>
+</body>
+</html>
